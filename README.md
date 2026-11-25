@@ -22,17 +22,18 @@ TVTest などが呼び出す ABI に合わせて宣言を書き直したもの�
 
 | 機種 | USB ID | 系統 | TS | 選局 | カード |
 |---|---|---|---|---|---|
-| GV-M2TV | `04bb:053a` | dione | 実機で確認 | 地上 UHF 13〜50 ch | 未確認 |
-| PIX-DT295 | `06b8:103b` | selene | 実機で確認 | 地上 UHF 13〜50 ch、BS、CS110 | NG（`CARD_ON` が `E_IO`） |
+| GV-M2TV | `04bb:053a` | dione | 実機で確認 | 地上 UHF 13〜50 ch | 実機で確認 |
+| PIX-DT295 | `06b8:103b` | selene | 実機で確認 | 地上 UHF 13〜50 ch、BS、CS110 | 実機で確認 |
+| torne（CECH-ZD1） | `054c:04b2` | dione | 実機で確認 | 地上 UHF 13〜30 ch | 実機で確認 |
 
-2026-11-14 に、2 機種とも macOS 上でこのドライバから選局して TS を録画できました。
-カードは、CFW のサンプル（CFW の `sample/`）で 2 機種とも実機が通った手順をそのまま使っていますが、
-このドライバからは、GV-M2TV は未確認、PIX-DT295 は `CARD_ON` が `E_IO` になって通っていません。詳しくは [`TODO.md`](TODO.md) の 0 節。
+2026-11-14 に GV-M2TV と PIX-DT295、2026-11-18 に torne で、macOS 上でこのドライバから選局して TS を録画できました。
+カードは、3 機種ともこのドライバから在否・ATR・T=1 のやりとりまで確認しました。詳しくは [`TODO.md`](TODO.md) の 0 節。
 
 700 MHz 以上と CATV には対応していません（`MB8_E_UNSUPP` を返します）。
 選局の手順はライブラリに組み込んであるので、別途テーブルファイルを用意する必要はありません。
 各レジスタの書き込みは、実機で 1 つずつ効果を確かめたものです
-（[`docs/tuning-m2tv.md`](docs/tuning-m2tv.md)、[`docs/tuning-dt295.md`](docs/tuning-dt295.md)）。
+（[`docs/tuning-m2tv.md`](docs/tuning-m2tv.md)、[`docs/tuning-dt295.md`](docs/tuning-dt295.md)、[`docs/tuning-torne.md`](docs/tuning-torne.md)）。
+torne は 31 ch 以上を受け付けません（チューナーの帯の語を、30 ch までしか確かめていないため）。
 PIX-DT295 は LNB への給電をしません。衛星は、別途給電したアンテナで確認しました。
 
 ほかの機種は、CFW で実機の動作が確認できてから追加します。
@@ -146,7 +147,7 @@ MB8AC031-CFW で `python3 host/build.py frc1` を実行して作ります。
 | [`docs/README.md`](docs/README.md) | 内部の構成（スレッド、郵便受け、枠の流れ） |
 | [`docs/linux.md`](docs/linux.md) | Linux でのインストール、録画、カードリーダー |
 | [`docs/windows.md`](docs/windows.md) | WinUSB の割り当て、コマンドラインツール、BonDriver の設定 |
-| [`docs/tuning-m2tv.md`](docs/tuning-m2tv.md)、[`docs/tuning-dt295.md`](docs/tuning-dt295.md) | 選局で書くレジスタと、それぞれの役割 |
+| [`docs/tuning-m2tv.md`](docs/tuning-m2tv.md)、[`docs/tuning-dt295.md`](docs/tuning-dt295.md)、[`docs/tuning-torne.md`](docs/tuning-torne.md) | 選局で書くレジスタと、それぞれの役割 |
 | [`TODO.md`](TODO.md) | 実機での確認状況と残り |
 
 ## B-CAS カードについて

@@ -25,8 +25,8 @@ CXXFLAGS  ?= -O2 -g
 WARN      := -Wall -Wextra -Wno-unused-parameter
 CPPFLAGS  += -Iinclude -Isrc/lib
 
-LIB_SRC := plat.c usbio.c dev.c fe_m2tv.c fe_dt295.c stream.c install.c card.c
-TESTS   := test_channel test_fe_m2tv test_fe_dt295 test_stream test_frame \
+LIB_SRC := plat.c usbio.c dev.c fe_m2tv.c fe_dt295.c fe_torne.c stream.c install.c card.c
+TESTS   := test_channel test_fe_m2tv test_fe_dt295 test_fe_torne test_stream test_frame \
            test_presence test_t1
 
 ifeq ($(CROSS),)

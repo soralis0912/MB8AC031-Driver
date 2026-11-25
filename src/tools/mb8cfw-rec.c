@@ -86,14 +86,14 @@ static void usage(const char *me)
 {
     fprintf(stderr,
 "usage: %s [options] <channel|-> <seconds|-> <out.ts|->\n"
-"  --dev NAME        m2tv | dt295 | vvvv:pppp (default: first found)\n"
+"  --dev NAME        m2tv | torne | dt295 | vvvv:pppp (default: first found)\n"
 "  --index N         the N-th device of that model (default 0)\n"
 "  --firmware FILE   FRC1 container to install when CFW is absent\n"
 "                    (or $MB8CFW_FIRMWARE)\n"
 "  --lock-ms N       how long to wait for lock (default 2000)\n"
 "  --buffer-mib N    host ring buffer (default 32)\n"
 "  --quiet           no progress\n"
-"channels: 13..50 (UHF), 557143k (kHz, 470..700 MHz),\n"
+"channels: 13..50 (UHF; torne 13..30), 557143k (kHz, 470..700 MHz),\n"
 "          BS1..BS23[/TS<n>|/0x<TSID>], CS2..CS24 (PIX-DT295)\n",
         me);
 }

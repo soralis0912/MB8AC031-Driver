@@ -164,9 +164,10 @@ int mb8_ensure_firmware(mb8_dev *d, const char *path, mb8_log_fn log,
 /* --- tuning ------------------------------------------------------------ */
 
 /* Tune to `khz` and wait up to `wait_ms` for lock.  1 locked, 0 not locked,
- * <0 failed.  The first call also initialises the front end.  Both models:
- * 470..700 MHz only (UHF 13..50 ch); outside that is not measured and is
- * refused with MB8_E_UNSUPP. */
+ * <0 failed.  The first call also initialises the front end.  GV-M2TV and
+ * PIX-DT295: 470..700 MHz only (UHF 13..50 ch); torne: UHF 13..30 ch.
+ * Outside that is not measured and is refused with MB8_E_UNSUPP.  On a
+ * torne `wait_ms` counts twice: up to the TMCC, then up to lock. */
 int mb8_tune_khz(mb8_dev *d, unsigned khz, unsigned wait_ms);
 
 /* Satellite (MB8_CAN_SAT): tune to the IF `if_khz` from the dish (BS 1 is

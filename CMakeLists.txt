@@ -54,6 +54,7 @@ add_library(mb8cfw STATIC
   src/lib/dev.c
   src/lib/fe_m2tv.c
   src/lib/fe_dt295.c
+  src/lib/fe_torne.c
   src/lib/stream.c
   src/lib/install.c
   src/lib/card.c)
@@ -103,7 +104,7 @@ endif()
 # --- tests ---------------------------------------------------------------
 if(MB8_BUILD_TESTS)
   enable_testing()
-  foreach(t test_channel test_fe_m2tv test_fe_dt295 test_stream test_frame test_presence)
+  foreach(t test_channel test_fe_m2tv test_fe_dt295 test_fe_torne test_stream test_frame test_presence)
     add_executable(${t} tests/${t}.c)
     target_link_libraries(${t} mb8cfw)
     target_include_directories(${t} PRIVATE src/lib)

@@ -491,6 +491,10 @@ static inline unsigned frq1_width_stride(unsigned width)
  * repeated START.  Write + read is 1..40.  The first frame also powers the
  * front end and brings the I2C block up.  On selene: E_NOTIMPL. */
 #define FRQ1_I2CX_MAX       40u
+/* arg0 bit 24: reset the front end first (the reset bit of the model's
+ * front-end power, low then high).  With no bytes to move, that is all the
+ * frame does.  A build without a reset bit for the model: E_NOTIMPL. */
+#define FRQ1_I2CX_FE_RESET  0x01000000u
 #define FRQ1_I2CX_ARG(addr, wn, rn) \
     (((uint32_t)(addr) & 0x7fu) | ((uint32_t)(wn) << 8) | \
      ((uint32_t)(rn) << 16))

@@ -39,7 +39,8 @@ void mb8_card_free(mb8_card *c);
  * inside each call keeps one mb8_card across calls. */
 void mb8_card_rebind(mb8_card *c, mb8_dev *d);
 
-/* CARD_STATUS: read only.  *present from CARD_EVENT bit 10. */
+/* CARD_STATUS: read only.  *present from CARD_EVENT bit 10 (inverted on
+ * torne). */
 int mb8_card_status(mb8_card *c, unsigned *stage, uint32_t *event,
                     int *present);
 

@@ -52,6 +52,7 @@
     <ClCompile Include="..\src\lib\dev.c" />
     <ClCompile Include="..\src\lib\fe_m2tv.c" />
     <ClCompile Include="..\src\lib\fe_dt295.c" />
+    <ClCompile Include="..\src\lib\fe_torne.c" />
     <ClCompile Include="..\src\lib\stream.c" />
     <ClCompile Include="..\src\lib\install.c" />
     <ClCompile Include="..\src\lib\card.c" />
@@ -63,6 +64,7 @@
     <ClInclude Include="..\src\lib\fe.h" />
     <ClInclude Include="..\src\lib\fe_dt295.h" />
     <ClInclude Include="..\src\lib\fe_m2tv.h" />
+    <ClInclude Include="..\src\lib\fe_torne.h" />
     <ClInclude Include="..\src\lib\frc1.h" />
     <ClInclude Include="..\src\lib\frq1.h" />
     <ClInclude Include="..\src\lib\plat.h" />

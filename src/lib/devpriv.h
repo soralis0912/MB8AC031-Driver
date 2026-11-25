@@ -9,6 +9,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "fe_torne.h"
 #include "mb8cfw/mb8cfw.h"
 #include "plat.h"
 #include "usbio.h"
@@ -48,6 +49,7 @@ struct mb8_dev {
     int tuner_inited;
     int fe_sat;                 /* last tune was the satellite side      */
     unsigned sat_tsid;          /* the TSID it locked to                 */
+    struct torne_state torne;   /* torne: where the tune has got to      */
 
     struct mb8_stream s;
 };

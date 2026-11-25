@@ -9,6 +9,7 @@
 #include "devpriv.h"
 #include "fe_dt295.h"
 #include "fe_m2tv.h"
+#include "fe_torne.h"
 #include "frq1.h"
 
 /* --- models -------------------------------------------------------------
@@ -20,6 +21,10 @@
  *   m2tv   GV-M2TV, dione.  STREAM measured through this library.
  *          Terrestrial tuning is built in (fe_m2tv.c, measured write by
  *          write).
+ *   torne  torne CECH-ZD1, dione.  STREAM measured through this library.
+ *          Terrestrial tuning is built in (fe_torne.c, measured write by
+ *          write), 13..30 ch.  The card-present bit reads the other way round
+ *          (card.c).
  *   dt295  PIX-DT295, selene.  STREAM measured through this library.
  *          Terrestrial and satellite tuning are built in (fe_dt295.c,
  *          measured write by write).
@@ -28,6 +33,9 @@
  */
 static const struct mb8_model MODELS[] = {
     { "m2tv", "GV-M2TV", 0x04BB, 0x053A, MB8_GEN_DIONE, 0x000E9F80u,
+      { 0x000C5000u, 0x000C5040u, 0x000C5080u, 0x000C50C0u },
+      MB8_CAN_STREAM | MB8_CAN_TUNE | MB8_CAN_TUNE_BUILTIN | MB8_CAN_CARD },
+    { "torne", "CECH-ZD1", 0x054C, 0x04B2, MB8_GEN_DIONE, 0x000E9FF0u,
       { 0x000C5000u, 0x000C5040u, 0x000C5080u, 0x000C50C0u },
       MB8_CAN_STREAM | MB8_CAN_TUNE | MB8_CAN_TUNE_BUILTIN | MB8_CAN_CARD },
     { "dt295", "PIX-DT295", 0x06B8, 0x103B, MB8_GEN_SELENE, 0x000EA6FCu,
@@ -305,6 +313,17 @@ int mb8_i2c(mb8_dev *d, unsigned addr7, const uint8_t *w, unsigned wn,
 
 /* --- tuning ------------------------------------------------------------ */
 
+/* Reset the front end: an I2CXFER that moves no bytes, with the reset
+ * bit (CFW's docs/frq1.md). */
+static int fe_reset(void *ctx)
+{
+    mb8_dev *d = ctx;
+    uint8_t rep[FRQ1_DATA_BYTES];
+
+    return mb8_call(d, FRQ1_CMD_I2CXFER, FRQ1_I2CX_FE_RESET, 0, NULL, 0,
+                    rep) == MB8_OK ? 0 : -1;
+}
+
 static int fe_xfer(void *ctx, unsigned addr7, const uint8_t *w, unsigned wn,
                    uint8_t *r, unsigned rn)
 {
@@ -321,19 +340,31 @@ static int wrap(mb8_dev *d, int rc, const char *what)
     return mb8__fail(d, rc, "%s: %s", what, last);
 }
 
-/* The model's front end: fe_m2tv.c or fe_dt295.c. */
+/* The model's front end: fe_m2tv.c, fe_torne.c or fe_dt295.c. */
 static int is_m2tv(const mb8_dev *d)
 {
-    return d->model->gen == MB8_GEN_DIONE;
+    return strcmp(d->model->name, "m2tv") == 0;
+}
+
+static int is_torne(const mb8_dev *d)
+{
+    return strcmp(d->model->name, "torne") == 0;
 }
 
 static int fe_init(mb8_dev *d)
 {
+    if (is_torne(d))
+        return torne_init(fe_xfer, fe_reset, d);
     return is_m2tv(d) ? m2tv_init(fe_xfer, d) : dt295_init(fe_xfer, d);
 }
 
 static int fe_status(mb8_dev *d, int *locked, uint32_t *cnr)
 {
+    if (is_torne(d)) {
+        if (cnr)
+            *cnr = 0;
+        return torne_status(fe_xfer, d, locked);
+    }
     if (is_m2tv(d))
         return m2tv_status(fe_xfer, d, locked, cnr);
     return (d->fe_sat ? dt295_sat_status : dt295_status)(fe_xfer, d, locked,
@@ -342,8 +373,10 @@ static int fe_status(mb8_dev *d, int *locked, uint32_t *cnr)
 
 int mb8_tune_khz(mb8_dev *d, unsigned khz, unsigned wait_ms)
 {
-    unsigned lo = is_m2tv(d) ? M2TV_KHZ_MIN : DT295_KHZ_MIN;
-    unsigned hi = is_m2tv(d) ? M2TV_KHZ_MAX : DT295_KHZ_MAX;
+    unsigned lo = is_torne(d) ? TORNE_KHZ_MIN
+                : is_m2tv(d) ? M2TV_KHZ_MIN : DT295_KHZ_MIN;
+    unsigned hi = is_torne(d) ? TORNE_KHZ_MAX
+                : is_m2tv(d) ? M2TV_KHZ_MAX : DT295_KHZ_MAX;
     uint64_t end;
     int locked;
 
@@ -360,15 +393,24 @@ int mb8_tune_khz(mb8_dev *d, unsigned khz, unsigned wait_ms)
     }
     d->fe_sat = 0;
     d->sat_tsid = 0;
-    if ((is_m2tv(d) ? m2tv_tune(fe_xfer, d, khz)
-                    : dt295_tune(fe_xfer, d, khz)) != 0) {
+    if ((is_torne(d) ? torne_tune(fe_xfer, fe_reset, d, khz, &d->torne)
+         : is_m2tv(d) ? m2tv_tune(fe_xfer, d, khz)
+                      : dt295_tune(fe_xfer, d, khz)) != 0) {
         d->tuner_inited = 0;
         return wrap(d, MB8_E_IO, "tune");
     }
     end = mb8_now_ms() + wait_ms;
     for (;;) {
-        if (fe_status(d, &locked, NULL) != 0)
+        int phase = d->torne.phase;
+
+        if ((is_torne(d) ? torne_poll(fe_xfer, d, &d->torne, &locked)
+                         : fe_status(d, &locked, NULL)) != 0)
             return wrap(d, MB8_E_IO, "lock");
+        /* torne locks in two steps (the TMCC in 0.6 to 0.8 s, then lock in
+         * up to 1 s more): the wait starts again for the second, so an
+         * empty channel still gives up after wait_ms. */
+        if (is_torne(d) && d->torne.phase != phase)
+            end = mb8_now_ms() + wait_ms;
         if (locked)
             return 1;
         if (mb8_now_ms() >= end)
@@ -434,7 +476,7 @@ int mb8_signal(mb8_dev *d, struct mb8_signal *s)
         return wrap(d, MB8_E_IO, "signal");
     s->locked = locked;
     s->cnr_raw = cnr;
-    s->cnr_valid = 1;
+    s->cnr_valid = !is_torne(d);    /* torne: C/N not worked out */
     return MB8_OK;
 }
 

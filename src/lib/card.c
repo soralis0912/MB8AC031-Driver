@@ -79,8 +79,12 @@ int mb8_card_status(mb8_card *c, unsigned *stage, uint32_t *event,
         *stage = r[RP_STAGE];
     if (event)
         *event = ev;
+    /* torne's slot switch reads the other way round: bit 10 is 1 with no
+     * card and 0 with one (the CFW sets the polarity of the card lines,
+     * not of this bit). */
     if (present)
-        *present = (ev & MB8_CARD_EVENT_PRESENT) != 0;
+        *present = ((ev & MB8_CARD_EVENT_PRESENT) != 0) !=
+                   (strcmp(c->d->model->name, "torne") == 0);
     return MB8_OK;
 }
 
