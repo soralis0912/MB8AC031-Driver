@@ -8,7 +8,7 @@ Windows では BonDriver（`BonDriver_MB8CFW.dll`）と、コマンドライン�
 割り当てると純正のソフトは使えなくなります。戻すときはデバイスマネージャーでドライバを元に戻してください。
 
 1. [Zadig](https://zadig.akeo.ie/) を起動し、Options → List All Devices にチェックを入れる
-2. 機器（GV-M2TV なら `04BB 053A`、PIX-DT295 なら `06B8 103B`）を選び、`WinUSB` をインストールする
+2. 機器（GV-M2TV なら `04BB 053A`、torne なら `054C 04B2`、PIX-DT295 なら `06B8 103B`）を選び、`WinUSB` をインストールする
 
 ## ビルド
 
@@ -102,7 +102,7 @@ ini ファイルは DLL と同じ名前のものが読まれます。DLL を `Bo
 
 | キー | 既定値 | 説明 |
 |---|---|---|
-| `Device` | 最初に見つかった機器 | `m2tv`、`dt295`、または `vvvv:pppp` |
+| `Device` | 最初に見つかった機器 | `m2tv`、`torne`、`dt295`、または `vvvv:pppp` |
 | `Index` | `0` | 同じ機種の何台目を使うか |
 | `Firmware` | なし | CFW のコンテナ。CFW が動いていなければ、開くときにロードする |
 | `LockWaitMs` | `2000` | 選局後にロックを待つ時間 |

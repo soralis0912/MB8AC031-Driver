@@ -59,7 +59,7 @@ mb8cfw-rec --dev m2tv 27 - - | ffplay -
 
 - 秒数が `-` のときは、SIGINT / SIGTERM を受けるか、パイプの読み手が閉じるまで録画を続けます。どの場合も `STOP` を送ってから終了します
 - チャンネルが `-` のときは選局しません（今のチャンネルのまま流します）
-- 地上波は 2 機種とも UHF 13〜50 ch（700 MHz 未満）です。CATV には対応していません
+- 地上波は GV-M2TV と PIX-DT295 が UHF 13〜50 ch（700 MHz 未満）、torne が UHF 13〜30 ch です。CATV には対応していません
 - PIX-DT295 は衛星も受信できます。チャンネルは `BS1`〜`BS23`（奇数）と `CS2`〜`CS24`（偶数）。
   BS は `/TS1` のように TS の番号（0〜7、既定は 0）か、`/0x4011` のように TSID を後ろに付けます。
   LNB への給電はしません
@@ -114,13 +114,13 @@ sudo systemctl restart pcscd
 pcsc_scan
 ```
 
-`GV-M2TV CFW card slot` が表示され、カードありになって ATR が出れば成功です。
-CFW が動いていない間、ハンドラは「カードなし」と応答し、hook を確認し直します（GV-M2TV は 3 秒ごと、カードを抜ける PIX-DT295 は 500 ms ごと）。
+`GV-M2TV CFW card slot`（torne なら `torne CFW card slot`、PIX-DT295 なら `PIX-DT295 CFW card slot`）が表示され、カードありになって ATR が出れば成功です。
+CFW が動いていない間、ハンドラは「カードなし」と応答し、hook を確認し直します（GV-M2TV は 3 秒ごと、カードを抜ける PIX-DT295 と torne は 500 ms ごと）。
 
 | `Info.plist` のキー | 既定値 | 意味 |
 |---|---|---|
 | `CFWAllowAPDU` | `false` | APDU を通すかどうか。`false` の間は電源、ATR、S(IFS) のみ |
-| `CFWCardRemovable` | 機種による（DT295 のみ `true`） | カードを検出した後も 500 ms ごとに在否を確認するか |
+| `CFWCardRemovable` | 機種による（PIX-DT295 と torne は `true`） | カードを検出した後も 500 ms ごとに在否を確認するか |
 
 APDU を通すには、インストールしたバンドルの `Contents/Info.plist` を書き換えて pcscd を再起動します。
 

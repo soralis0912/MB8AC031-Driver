@@ -27,16 +27,19 @@
 	<key>ifdVendorID</key>
 	<array>
 		<string>0x04BB</string>
+		<string>0x054C</string>
 		<string>0x06B8</string>
 	</array>
 	<key>ifdProductID</key>
 	<array>
 		<string>0x053A</string>
+		<string>0x04B2</string>
 		<string>0x103B</string>
 	</array>
 	<key>ifdFriendlyName</key>
 	<array>
 		<string>GV-M2TV CFW card slot</string>
+		<string>torne CFW card slot</string>
 		<string>PIX-DT295 CFW card slot</string>
 	</array>
 	<key>CFWAllowAPDU</key>

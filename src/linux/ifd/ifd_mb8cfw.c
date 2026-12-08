@@ -233,9 +233,11 @@ static RESPONSECODE create(DWORD lun, const char *name)
     s->index = same;
     s->lun = lun;
     s->used = 1;
-    /* The GV-M2TV's card cannot be pulled; the PIX-DT295's can. */
+    /* The GV-M2TV's card cannot be pulled; the PIX-DT295's and the
+     * torne's can. */
     s->pr.removable = g_removable >= 0 ? g_removable
-                      : strcmp(s->model->name, "dt295") == 0;
+                      : strcmp(s->model->name, "dt295") == 0 ||
+                        strcmp(s->model->name, "torne") == 0;
     LOG("lun %lx: %s #%d (%s), APDUs %s, presence %s", (unsigned long)lun,
         s->model->product, s->index, name ? name : "",
         g_allow_apdu ? "allowed" : "refused (CFWAllowAPDU)",

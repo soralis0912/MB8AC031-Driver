@@ -4,12 +4,12 @@
 
 PIX-DT295 と GV-M2TV の実機で動作しました（2026-11-14、macOS。CFW のビルド ID は DT295 が
 `0x83fa2176`、GV-M2TV が `0x7162c726`）。
-カードの欄と torne の行は、torne に対応した CFW（ビルド ID は DT295 が `0xed09ae13`、GV-M2TV が `0xd2ebfff9`）で確かめた結果です。
+カードの欄と torne の行は、torne に対応した CFW（ビルド ID は DT295 が `0xed09ae13`、GV-M2TV が `0xd2ebfff9`、torne が `0x4f77693a`）で確かめた結果です。
 
 | 項目 | 結果 |
 |---|---|
-| macOS（clang）でビルド、テスト 7 本 | OK（CMake、`make` とも） |
-| Linux（Debian bookworm のコンテナ、aarch64）でビルド、テスト 7 本 | OK。警告なし（CMake、`make` とも） |
+| macOS（clang）でビルド、テスト（その時点の 7 本） | OK（CMake、`make` とも） |
+| Linux（Debian bookworm のコンテナ、aarch64）でビルド、テスト（その時点の 7 本） | OK。警告なし（CMake、`make` とも） |
 | IFD ハンドラを `pcscd` が読み込む | OK（コンテナ内、実機なし） |
 | BonDriver を MinGW でビルド | OK（CMake、`make` とも）。libusb はスタブで、リンクの確認のみ。BS・CS110 の空間を追加した版もコンパイルは通る |
 | `mb8cfw-ctl.exe`、`mb8cfw-rec.exe` を MinGW でビルド | OK（CMake、`make` とも）。libusb はスタブ。Windows では未実行 |
@@ -36,7 +36,7 @@ PIX-DT295 と GV-M2TV の実機で動作しました（2026-11-14、macOS。CFW 
 
 テスト完了の条件（CFW を載せた実機から生の TS が取れること、PC からカードリーダーとして認識されて ATR が取れること）に照らして確認する。
 
-- [ ] 2026-11-17 の CFW（未使用のリセットの削除など。ホストとの電文は変わらない）で、2 機種ともドライバから選局・録画をやり直し、上の 0 節のビルド ID を更新する
+- [x] ~~2026-11-17 以降の CFW で、ドライバから選局・録画をやり直し、上の 0 節のビルド ID を更新する~~ —— torne に対応した CFW で 3 機種とも通った（0 節）
 - [x] GV-M2TV: `mb8cfw-ctl install` → `probe`
 - [x] GV-M2TV: `mb8cfw-ctl tune`、`scan`（組み込みの手順）
 - [x] GV-M2TV: `mb8cfw-rec <ch> 60 out.ts`。同期の取り直し 0、連続性カウンタの飛び 0、PAT が読める
