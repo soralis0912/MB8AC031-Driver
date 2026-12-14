@@ -8,7 +8,7 @@
  * what it can and returns (MB8AC031-CFW docs/frq1.md).  On dione a frame
  * waits for room in the endpoint FIFO for every 512-byte chunk, so unless
  * the host is already reading the endpoint, the frame cannot finish.  On
- * selene a frame that meets a full FIFO gives up early.  Either way the
+ * selene a frame can give up early when the FIFO stays full.  Either way the
  * read must be outstanding while frames go out; libusb allows a bulk read
  * on one thread and control transfers on another.
  *
@@ -162,11 +162,30 @@ static void reader_main(void *arg)
     free(buf);
 }
 
+/* On the DT295, let a nearly empty ring collect data between requests
+ * to reduce EP0 traffic when several receivers share a bus.  With 8 KiB
+ * or more left, keep draining even if a busy FIFO held up the last frame.
+ * In between, keep the usual selene backoff for a zero-byte response. */
+unsigned mb8__selene_delay_ms(int dt295, const uint8_t *report)
+{
+    if (dt295) {
+        uint32_t used = frq1_get32(report, FRQ1_SR_USED);
+
+        if (used >= 8u * 1024u)
+            return 0;
+        if (used < 4u * 1024u)
+            return 1;
+    }
+    return frq1_get32(report, FRQ1_SR_BYTES) == 0 ? 2u : 0u;
+}
+
 static void pump_main(void *arg)
 {
     mb8_dev *d = arg;
     struct mb8_stream *s = &d->s;
     int dione = d->model->gen == MB8_GEN_DIONE;
+    int dt295 = strcmp(d->model->name, "dt295") == 0;
+    uint32_t arg1 = dt295 ? FRQ1_STREAM_DT295_WAIT : 0u;
     uint8_t out = FRQ1_DSO_EP81;
     uint8_t r[FRQ1_DATA_BYTES];
 
@@ -177,7 +196,7 @@ static void pump_main(void *arg)
             rc = mb8_call(d, FRQ1_CMD_STREAM, s->bursts, s->ring_mib, &out,
                           1, r);
         else
-            rc = mb8_call(d, FRQ1_CMD_STREAM, s->bursts, 0, NULL, 0, r);
+            rc = mb8_call(d, FRQ1_CMD_STREAM, s->bursts, arg1, NULL, 0, r);
         if (rc != MB8_OK) {
             char why[320];
 
@@ -193,9 +212,12 @@ static void pump_main(void *arg)
         if (dione && r[FRQ1_DSR_VERSION] >= 3)
             s->st.fw_teis = frq1_get32(r, FRQ1_DSR_TEIS);
         mb8_mutex_unlock(&s->lock);
-        /* selene: an empty ring answers at once; do not hammer EP0. */
-        if (!dione && frq1_get32(r, FRQ1_SR_BYTES) == 0)
-            mb8_sleep_ms(2u);
+        if (!dione) {
+            unsigned ms = mb8__selene_delay_ms(dt295, r);
+
+            if (ms)
+                mb8_sleep_ms(ms);
+        }
     }
 }
 

@@ -60,6 +60,7 @@ int  mb8__fail(mb8_dev *d, int rc, const char *fmt, ...);
  * s->ring (s->work must hold 65536 + 188 bytes); packets out. */
 void   mb8__stream_feed(struct mb8_stream *s, const uint8_t *p, size_t n);
 size_t mb8__ring_get(struct mb8_ring *r, uint8_t *p, size_t n);
+unsigned mb8__selene_delay_ms(int dt295, const uint8_t *report);
 int  mb8__status(int32_t fw_status);
 
 #endif
