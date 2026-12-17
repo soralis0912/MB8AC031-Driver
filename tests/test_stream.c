@@ -10,6 +10,7 @@
 #include <string.h>
 
 #include "devpriv.h"
+#include "frq1.h"
 
 #define P 188u
 
@@ -124,11 +125,37 @@ static void test_overflow(void)
     free(b);
 }
 
+static void test_selene_delay(void)
+{
+    uint8_t report[FRQ1_DATA_BYTES] = {0};
+
+    /* No bytes sent: a full FIFO must not stall a growing backlog. */
+    frq1_put32(report, FRQ1_SR_USED, 4095);
+    assert(mb8__selene_delay_ms(1, report) == 1);
+    frq1_put32(report, FRQ1_SR_USED, 4096);
+    assert(mb8__selene_delay_ms(1, report) == 2);
+    frq1_put32(report, FRQ1_SR_USED, 8191);
+    assert(mb8__selene_delay_ms(1, report) == 2);
+    frq1_put32(report, FRQ1_SR_USED, 8192);
+    assert(mb8__selene_delay_ms(1, report) == 0);
+    assert(mb8__selene_delay_ms(0, report) == 2);
+
+    /* After a successful burst, only a nearly empty DT295 needs a pause. */
+    frq1_put32(report, FRQ1_SR_BYTES, 512);
+    assert(mb8__selene_delay_ms(1, report) == 0);
+    frq1_put32(report, FRQ1_SR_USED, 4096);
+    assert(mb8__selene_delay_ms(1, report) == 0);
+    frq1_put32(report, FRQ1_SR_USED, 0);
+    assert(mb8__selene_delay_ms(1, report) == 1);
+    assert(mb8__selene_delay_ms(0, report) == 0);
+}
+
 int main(void)
 {
     test_split();
     test_resync();
     test_overflow();
+    test_selene_delay();
     printf("test_stream: ok\n");
     return 0;
 }

@@ -321,6 +321,9 @@ static inline const char *frq1_command_name(uint32_t cmd)
 
 /* --- STREAM, ../src/main/stream.c -------------------------------------- */
 
+/* DT295 arg1: allow bounded FIFO retries.  Older firmware ignores arg1. */
+#define FRQ1_STREAM_DT295_WAIT 0x44543202u
+
 #define FRQ1_SR_VERSION     0x00u   /* u8  = 1                            */
 #define FRQ1_SR_FLAGS       0x01u   /* u8                                 */
 #define FRQ1_SR_BURSTS      0x04u   /* u32 bursts that went out           */
